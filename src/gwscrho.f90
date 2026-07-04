@@ -13,7 +13,7 @@ implicit none
 logical exist
 integer ik,nthd
 integer nmix,nwork
-real(8) dv
+real(8) dv, mag_tol
 ! allocatable arrays
 real(8), allocatable :: vmt(:,:),vir(:)
 real(8), allocatable :: bmt(:,:,:),bir(:,:)
@@ -157,6 +157,18 @@ do iscl=1,maxscl
 ! determine the density and magnetisation
   call gwrhomag
   if(task.eq.808) then
+! force the DFT+DMFT spin density is zero if moments are negligible 
+! (to avoid unwanted run away moment as for non-magnetic calculation within DFT)
+    if(spinpol) then
+      ! check moments from unit cell regions as this accounts for anti-ferromagnetism 
+      mag_tol = 1E-8
+      if (all(abs(mommt(:,:)) < mag_tol) .and. all(abs(momir(:)) < mag_tol)) then
+        magmt(:,:,:) = 0.d0
+        magir(:,:)   = 0.d0
+        ! recalculate the moments
+        call moment
+      end if
+    end if  
 ! compute the Kohn-Sham potentials and magnetic fields
     call potks(.true.)
   else
