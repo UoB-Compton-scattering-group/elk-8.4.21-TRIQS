@@ -240,7 +240,7 @@ do iscl=1,maxscl
 ! exit self-consistent loop if required
   if (tlast) goto 10
 ! check for convergence
-  if (iscl.ge.2) then
+  if ((iscl.ge.2).or.(task.eq.808)) then
     if (mp_mpi) then
       write(60,*)
       write(60,'("RMS change in Kohn-Sham potential (target) : ",G18.10," (",&
